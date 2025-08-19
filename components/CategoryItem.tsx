@@ -2,26 +2,34 @@ import {Category} from "@/types";
 import {useState} from "react";
 
 type CategoryItemProps = {
-    category: Category,
-    subCategories: Category[];
+    category: Category;
     categories: Category[];
+    onReassign: (category: Category) => void;
 }
 
-export const CategoryItem = ({ category, subCategories, categories }: CategoryItemProps) => {
-    const [open, setOpen] = useState(false);
+export const CategoryItem = ({ category, categories, onReassign }: CategoryItemProps) => {
+    const children = categories.filter((c) => c.parent_id === category.id);
+    const [expanded, setExpanded] = useState(false);
     return (
-        <div>
-            <span>{category.name}</span>
-            {subCategories.length !== 0 && <button onClick={() => setOpen(!open)}>open/close</button>}
-            {subCategories.length !== 0 && open && (
-                <ol>
-                    {subCategories.map((category) => (
-                        <li key={category.id} style={{listStyle: 'none'}}>
-                            <CategoryItem category={category} categories={categories} subCategories={categories.filter(c => c.parent_id === category.id)} />
-                        </li>
-                    ))}
-                </ol>
+        <li>
+            <span onClick={() => onReassign(category)}>{category.name}</span>
+            {children.length > 0 && (
+                <button onClick={() => setExpanded((prev) => !prev)}>
+                    {expanded ? "−" : "+"}
+                </button>
             )}
-        </div>
+            {expanded && children.length > 0 && (
+                <ul>
+                    {children.map((child) => (
+                        <CategoryItem
+                            key={child.id}
+                            category={child}
+                            categories={categories}
+                            onReassign={onReassign}
+                        />
+                    ))}
+                </ul>
+            )}
+        </li>
     )
 }

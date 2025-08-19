@@ -19,5 +19,24 @@ services:
       timeout: 5s
       retries: 5
 
+  renderer:
+    image: node:18
+    container_name: categories_renderer
+    working_dir: /app
+    volumes:
+      - ./:/app
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_TLS_REJECT_UNAUTHORIZED: '0'
+      NPM_CONFIG_STRICT_SSL: 'false'
+      DATABASE_URL: "postgres://developer:devpassword@postgres:5432/categories_db"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    stdin_open: true
+    tty: true
+    command: sh -c "npm install && npm run dev"
+
 volumes:
   postgres_data:

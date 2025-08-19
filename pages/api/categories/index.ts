@@ -1,19 +1,7 @@
 // Next.js API route support: https://nextjs.org/docs/api-routes/introduction
 import type { NextApiRequest, NextApiResponse } from "next";
-import { Pool } from "pg";
-
-// Category type mirroring the database schema
-type Category = {
-  id: number;
-  name: string;
-  description: string;
-  parent_id: number | null;
-};
-
-// PostgreSQL connection pool
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-});
+import {pool} from "@/config";
+import {Category} from "@/types";
 
 export default async function handler(
   req: NextApiRequest,
